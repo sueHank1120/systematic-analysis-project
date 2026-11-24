@@ -1,0 +1,21 @@
+# AI 工具使用的 skill 與設定（第三方檔案，與專題成果無關）
+.claude/
+.kiro/
+.agents/
+skills-lock.json
+
+# 暫存檔
+.tmp-*
+
+# 作業系統與編輯器
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 機密與本機資料（專案資料夾內的 .gitignore 也有同樣規則，這裡再保險一次）
+.env
+*.db
+*.db-journal
+uploads/
+node_modules/
+.next/
