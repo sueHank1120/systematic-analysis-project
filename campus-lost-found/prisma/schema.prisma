@@ -1,0 +1,140 @@
+// 校園失物招領暨認領管理平台 - 資料庫結構
+// 資料表與欄位名稱（@@map / @map）對應系統分析文件中的 USER、ITEM、CATEGORY、
+// LOCATION、CLAIM、ITEM_PHOTO、ITEM_HANDOVER。
+// SQLite 不支援 enum，狀態欄位以字串儲存，合法值由 src/lib/constants.ts 與 zod 驗證。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement()) @map("User_ID")
+  account      String   @unique @map("Account")
+  passwordHash String   @map("Password")
+  name         String   @map("User_Name")
+  email        String   @unique @map("Email")
+  phone        String?  @map("Phone")
+  role         String   @default("USER") @map("Role") // USER | STAFF | ADMIN
+  isActive     Boolean  @default(true) @map("Is_Active")
+  createdAt    DateTime @default(now()) @map("Created_At")
+
+  items            Item[]            @relation("ItemOwner")
+  reviewedItems    Item[]            @relation("ItemReviewer")
+  claims           Claim[]           @relation("ClaimApplicant")
+  reviewedClaims   Claim[]           @relation("ClaimReviewer")
+  receivedHandover ItemHandover[]    @relation("HandoverReceiver")
+  staffHandovers   ItemHandover[]    @relation("HandoverStaff")
+
+  @@map("USER")
+}
+
+model Category {
+  id    Int    @id @default(autoincrement()) @map("Category_ID")
+  name  String @unique @map("Category_Name")
+  items Item[]
+
+  @@map("CATEGORY")
+}
+
+model Location {
+  id          Int     @id @default(autoincrement()) @map("Location_ID")
+  name        String  @unique @map("Location_Name")
+  description String? @map("Location_Description")
+  items       Item[]
+
+  @@map("LOCATION")
+}
+
+model Item {
+  id              Int      @id @default(autoincrement()) @map("Item_ID")
+  name            String   @map("Item_Name")
+  categoryId      Int      @map("Category_ID")
+  locationId      Int      @map("Location_ID")
+  userId          Int      @map("User_ID")
+  itemType        String   @map("Item_Type") // LOST | FOUND
+  description     String   @map("Description")
+  secretFeature   String?  @map("Secret_Feature") // 只有管理員與服務台可見，用於核對認領者
+  foundDate       DateTime @map("Found_Date") // 拾獲日期；遺失物則為遺失日期
+  status          String   @default("OPEN") @map("Item_Status") // PENDING_REVIEW | OPEN | READY_FOR_PICKUP | RETURNED | CLOSED
+  storageLocation String?  @map("Storage_Location") // 服務台存放位置
+  reviewNote      String?  @map("Review_Note")
+  reviewedById    Int?     @map("Reviewer_ID")
+  createdAt       DateTime @default(now()) @map("Created_At")
+
+  category Category       @relation(fields: [categoryId], references: [id])
+  location Location       @relation(fields: [locationId], references: [id])
+  owner    User           @relation("ItemOwner", fields: [userId], references: [id])
+  reviewer User?          @relation("ItemReviewer", fields: [reviewedById], references: [id])
+  photos   ItemPhoto[]
+  claims   Claim[]
+  handovers ItemHandover[]
+
+  @@index([itemType, status])
+  @@index([categoryId])
+  @@index([locationId])
+  @@index([foundDate])
+  @@map("ITEM")
+}
+
+model ItemPhoto {
+  id         Int      @id @default(autoincrement()) @map("Photo_ID")
+  itemId     Int      @map("Item_ID")
+  path       String   @map("Photo_Path")
+  uploadDate DateTime @default(now()) @map("Upload_Date")
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@map("ITEM_PHOTO")
+}
+
+// 組合實體：解開 USER 與 ITEM 之間的多對多（一位使用者可申請多件物品，一件物品可被多人申請）
+model Claim {
+  id          Int       @id @default(autoincrement()) @map("Claim_ID")
+  userId      Int       @map("User_ID")
+  itemId      Int       @map("Item_ID")
+  description String    @map("Claim_Description")
+  contactInfo String    @map("Contact_Info")
+  claimDate   DateTime  @default(now()) @map("Claim_Date")
+  status      String    @default("PENDING") @map("Review_Status") // PENDING | APPROVED | REJECTED
+  reviewerId  Int?      @map("Reviewer_ID")
+  reviewNote  String?   @map("Review_Note")
+  reviewedAt  DateTime? @map("Reviewed_At")
+
+  applicant User           @relation("ClaimApplicant", fields: [userId], references: [id])
+  item      Item           @relation(fields: [itemId], references: [id])
+  reviewer  User?          @relation("ClaimReviewer", fields: [reviewerId], references: [id])
+  handover  ItemHandover?
+
+  @@index([userId])
+  @@index([itemId, status])
+  @@map("CLAIM")
+}
+
+// 組合實體：連結 ITEM、領取人（USER）與交接人員（USER）。
+// 認領通過時建立「待交接」紀錄，服務台確認領取後改為「已完成」。
+model ItemHandover {
+  id              Int       @id @default(autoincrement()) @map("Handover_ID")
+  itemId          Int       @map("Item_ID")
+  claimId         Int       @unique @map("Claim_ID")
+  receiverId      Int       @map("Receiver_ID")
+  staffId         Int?      @map("Staff_ID")
+  handoverDate    DateTime? @map("Handover_Date")
+  status          String    @default("PENDING") @map("Handover_Status") // PENDING | COMPLETED
+  storageLocation String?   @map("Storage_Location")
+  createdAt       DateTime  @default(now()) @map("Created_At")
+
+  item     Item  @relation(fields: [itemId], references: [id])
+  claim    Claim @relation(fields: [claimId], references: [id])
+  receiver User  @relation("HandoverReceiver", fields: [receiverId], references: [id])
+  staff    User? @relation("HandoverStaff", fields: [staffId], references: [id])
+
+  @@index([itemId])
+  @@index([status])
+  @@map("ITEM_HANDOVER")
+}

@@ -1,0 +1,309 @@
+@import "tailwindcss";
+
+/*
+ * 設計語彙：校園服務台。
+ * 每件物品都是一張掛在櫃台上的吊牌（.tag），吊牌黃是唯一的強調色。
+ * 狀態色只用在狀態標示：locker（儲物櫃綠）、stamp（印章紅）。
+ */
+@theme {
+  --color-ink: #1d2b44;          /* 墨藍：文字與主要按鈕 */
+  --color-ink-soft: #4b5873;     /* 次要文字 */
+  --color-counter: #f2f4f7;      /* 磨砂櫃台面：頁面底色 */
+  --color-paper: #ffffff;        /* 表單紙：卡片底色 */
+  --color-rule: #d5dbe5;         /* 細格線 */
+  --color-tag: #f4c430;          /* 吊牌黃：唯一強調色 */
+  --color-tag-deep: #8a6a00;     /* 吊牌黃上的文字用色 */
+  --color-locker: #1f6f50;       /* 儲物櫃綠：完成、通過 */
+  --color-locker-wash: #e3f2ea;
+  --color-stamp: #a82f2a;        /* 印章紅：拒絕、錯誤 */
+  --color-stamp-wash: #f9e6e4;
+  --color-pending-wash: #fdf3cf;
+  --color-ink-wash: #e6ebf3;
+
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+  --font-tag: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-counter);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.7;
+  }
+  h1, h2, h3 {
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 72rem;
+    padding: 1.5rem 1rem 4rem;
+  }
+  .page-narrow {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 38rem;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  /* 卡片：只用細邊框分層，不用陰影 */
+  .panel {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+  }
+
+  /* ── 吊牌：本系統的特色元素 ── */
+  .tag {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--color-tag);
+    color: var(--color-ink);
+    font-family: var(--font-tag);
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.75rem 0.2rem 1.6rem;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
+  }
+  .tag::before {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    border-radius: 9999px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-tag-deep);
+  }
+  .tag-lost {
+    background: var(--color-ink-wash);
+  }
+  .tag-lost::before {
+    border-color: var(--color-ink-soft);
+  }
+
+  /* 物品卡：整張可點 */
+  .item-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+  .item-card:hover {
+    border-color: var(--color-ink);
+  }
+  .item-thumb {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    object-fit: cover;
+    background: var(--color-ink-wash);
+  }
+  .item-thumb-empty {
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    background: var(--color-ink-wash);
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+
+  /* 按鈕：最小高度 44px，符合觸控目標 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn:hover {
+    background: #121c30;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-quiet {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-color: var(--color-rule);
+  }
+  .btn-quiet:hover {
+    background: var(--color-ink-wash);
+    border-color: var(--color-ink-soft);
+  }
+  .btn-go {
+    background: var(--color-locker);
+    border-color: var(--color-locker);
+  }
+  .btn-go:hover {
+    background: #175840;
+  }
+  .btn-stop {
+    background: var(--color-paper);
+    color: var(--color-stamp);
+    border-color: var(--color-stamp);
+  }
+  .btn-stop:hover {
+    background: var(--color-stamp-wash);
+  }
+  .btn-small {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  /* 表單 */
+  .field-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .field-hint {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    margin-bottom: 0.375rem;
+  }
+  .field-error {
+    color: var(--color-stamp);
+    font-size: 0.9375rem;
+    margin-top: 0.25rem;
+    font-weight: 500;
+  }
+  .input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #98a3b8;
+    border-radius: 0.375rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1rem; /* 16px，避免 iOS 聚焦時自動放大 */
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-stamp);
+    background: #fffafa;
+  }
+  textarea.input {
+    min-height: 7rem;
+    resize: vertical;
+  }
+
+  /* 狀態標示：文字加底色，不只靠顏色區分 */
+  .badge {
+    display: inline-block;
+    padding: 0.05rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge-open { background: var(--color-ink-wash); color: var(--color-ink); border-color: var(--color-rule); }
+  .badge-wait { background: var(--color-pending-wash); color: #6b5200; border-color: #ecd98b; }
+  .badge-ok { background: var(--color-locker-wash); color: var(--color-locker); border-color: #b5dcc8; }
+  .badge-no { background: var(--color-stamp-wash); color: var(--color-stamp); border-color: #e8b9b5; }
+  .badge-done { background: #eceff3; color: var(--color-ink-soft); border-color: var(--color-rule); }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.5rem;
+    background: var(--color-paper);
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 700;
+    background: var(--color-ink-wash);
+    padding: 0.625rem 0.875rem;
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.625rem 0.875rem;
+    border-top: 1px solid var(--color-rule);
+    vertical-align: top;
+  }
+
+  .alert {
+    border-radius: 0.375rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid;
+    font-weight: 500;
+  }
+  .alert-error { background: var(--color-stamp-wash); border-color: #e8b9b5; color: var(--color-stamp); }
+  .alert-ok { background: var(--color-locker-wash); border-color: #b5dcc8; color: var(--color-locker); }
+  .alert-info { background: var(--color-ink-wash); border-color: var(--color-rule); color: var(--color-ink); }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-link:hover {
+    border-bottom-color: var(--color-tag);
+  }
+  .nav-link[aria-current="page"] {
+    border-bottom-color: var(--color-tag);
+  }
+}
+
+@media print {
+  html { background: #fff; }
+  .no-print { display: none !important; }
+  .page, .page-narrow { max-width: none; padding: 0; }
+  .table-wrap { border: none; overflow: visible; }
+  .data-table th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
