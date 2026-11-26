@@ -121,19 +121,19 @@ gantt
 
 ```mermaid
 flowchart LR
-    S(("開始<br/>10/01"))
-    A["<b>A 需求蒐集</b><br/>7 天<br/>ES 0 / EF 7<br/>LS 0 / LF 7"]
-    B["<b>B 需求分析與規格</b><br/>7 天<br/>ES 7 / EF 14<br/>LS 7 / LF 14"]
-    C["<b>C 使用案例建模</b><br/>7 天<br/>ES 14 / EF 21<br/>LS 14 / LF 21"]
-    D["<b>D UML 設計</b><br/>10 天<br/>ES 21 / EF 31<br/>LS 21 / LF 31"]
-    E["<b>E 資料庫設計</b><br/>7 天<br/>ES 21 / EF 28<br/>LS 24 / LF 31"]
-    F["<b>F UI/UX 設計</b><br/>9 天<br/>ES 21 / EF 30<br/>LS 25 / LF 34"]
-    G["<b>G 後端 API</b><br/>21 天<br/>ES 31 / EF 52<br/>LS 31 / LF 52"]
-    H["<b>H 前端實作</b><br/>18 天<br/>ES 31 / EF 49<br/>LS 34 / LF 52"]
-    I["<b>I 系統整合</b><br/>7 天<br/>ES 52 / EF 59<br/>LS 52 / LF 59"]
-    J["<b>J 測試與修正</b><br/>14 天<br/>ES 59 / EF 73<br/>LS 59 / LF 73"]
-    K["<b>K 文件與報告</b><br/>9 天<br/>ES 73 / EF 82<br/>LS 73 / LF 82"]
-    T(("完成<br/>12/21"))
+    S(("開始 10/01"))
+    A["A 需求蒐集<br/>7 天<br/>ES 0 / EF 7<br/>LS 0 / LF 7"]
+    B["B 需求分析與規格<br/>7 天<br/>ES 7 / EF 14<br/>LS 7 / LF 14"]
+    C["C 使用案例建模<br/>7 天<br/>ES 14 / EF 21<br/>LS 14 / LF 21"]
+    D["D UML 設計<br/>10 天<br/>ES 21 / EF 31<br/>LS 21 / LF 31"]
+    E["E 資料庫設計<br/>7 天<br/>ES 21 / EF 28<br/>LS 24 / LF 31"]
+    F["F UI/UX 設計<br/>9 天<br/>ES 21 / EF 30<br/>LS 25 / LF 34"]
+    G["G 後端 API<br/>21 天<br/>ES 31 / EF 52<br/>LS 31 / LF 52"]
+    H["H 前端實作<br/>18 天<br/>ES 31 / EF 49<br/>LS 34 / LF 52"]
+    I["I 系統整合<br/>7 天<br/>ES 52 / EF 59<br/>LS 52 / LF 59"]
+    J["J 測試與修正<br/>14 天<br/>ES 59 / EF 73<br/>LS 59 / LF 73"]
+    K["K 文件與報告<br/>9 天<br/>ES 73 / EF 82<br/>LS 73 / LF 82"]
+    T(("完成 12/21"))
 
     S --> A --> B --> C
     C --> D
